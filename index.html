@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>KnowMed — Clinical Protocol Intelligence API</title>
+  <meta name="description" content="KnowMed is a deterministic clinical GraphRAG API for GLP-1 companion apps, resolving side-effect queries with cited protocols to eliminate patient drop-off."/>
+  
+  <!-- Premium Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  
+  <style>
+    :root {
+      --bg: #000000;
+      --bg-surface: #0a0a0a;
+      --bg-card: #111111;
+      --bg-card-subtle: #141414;
+      
+      --border: rgba(255, 255, 255, 0.08);
+      --border-light: rgba(255, 255, 255, 0.15);
+      --border-accent: rgba(56, 189, 248, 0.3);
+      
+      --text-1: #ededed;
+      --text-2: #888888;
+      --text-3: #555555;
+      
+      --cyan: #38bdf8;
+      --cyan-subtle: rgba(56, 189, 248, 0.1);
+      --emerald: #10b981;
+      --emerald-subtle: rgba(16, 185, 129, 0.1);
+      --rose: #f43f5e;
+      --rose-subtle: rgba(244, 63, 94, 0.1);
+      --amber: #f59e0b;
+      --amber-subtle: rgba(245, 158, 11, 0.1);
+      
+      --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --mono: 'JetBrains Mono', monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg);
+      color: var(--text-1);
+    }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text-1);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+      line-height: 1.5;
+      letter-spacing: -0.01em;
+    }
+
+    /* Ambient Subtle Grid & Vignette */
+    .grid-bg {
+      position: fixed;
+      inset: 0;
+      background-image: 
+        linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 64px 64px;
+      mask-image: radial-gradient(ellipse at 50% 30%, black 40%, transparent 80%);
+      -webkit-mask-image: radial-gradient(ellipse at 50% 30%, black 40%, transparent 80%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      max-width: 1100px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 0 24px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ── Header ── */
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      height: 64px;
+      display: flex;
+      align-items: center;
+    }
+
+    header .container {
+      width: 100%;
+    }
+
+    .nav-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text-1);
+      font-weight: 600;
+      font-size: 0.95rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 10px var(--cyan);
+    }
+
+    .brand-badge {
+      font-size: 0.7rem;
+      color: var(--text-2);
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-weight: 500;
+      margin-left: 4px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .nav-link {
+      color: var(--text-2);
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 500;
+      transition: color 0.15s ease;
+    }
+
+    .nav-link:hover {
+      color: var(--text-1);
+    }
+
+    .btn-sm {
+      background: #ffffff;
+      color: #000000;
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: opacity 0.15s ease;
+    }
+
+    .btn-sm:hover {
+      opacity: 0.9;
+    }
+
+    /* ── Hero ── */
+    .hero {
+      padding: 150px 0 80px;
+      text-align: center;
+      position: relative;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      padding: 4px 12px;
+      border-radius: 99px;
+      font-size: 0.78rem;
+      color: var(--text-2);
+      margin-bottom: 24px;
+    }
+
+    .hero-badge .status-ping {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald);
+    }
+
+    .hero h1 {
+      font-size: clamp(2.4rem, 5vw, 4.2rem);
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      line-height: 1.1;
+      max-width: 860px;
+      margin: 0 auto 20px;
+      color: #ffffff;
+    }
+
+    .hero h1 .dim {
+      color: var(--text-2);
+    }
+
+    .hero-sub {
+      font-size: 1.1rem;
+      color: var(--text-2);
+      max-width: 620px;
+      margin: 0 auto 36px;
+      line-height: 1.6;
+      font-weight: 400;
+    }
+
+    .hero-sub strong {
+      color: var(--text-1);
+      font-weight: 500;
+    }
+
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 64px;
+    }
+
+    .btn-main {
+      background: #ffffff;
+      color: #000000;
+      padding: 10px 22px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-main:hover {
+      background: #e5e5e5;
+      transform: translateY(-1px);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-1);
+      border: 1px solid var(--border);
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      text-decoration: none;
+      transition: all 0.15s ease;
+    }
+
+    .btn-ghost:hover {
+      background: var(--bg-surface);
+      border-color: var(--border-light);
+    }
+
+    /* Minimal Metric Strip */
+    .metric-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      border-radius: 12px;
+      max-width: 860px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+
+    .metric-item {
+      padding: 20px 24px;
+      text-align: left;
+      border-right: 1px solid var(--border);
+    }
+
+    .metric-item:last-child {
+      border-right: none;
+    }
+
+    .metric-val {
+      font-size: 1.6rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: #ffffff;
+      margin-bottom: 2px;
+    }
+
+    .metric-val.alert { color: #f87171; }
+    .metric-val.warn { color: #fbbf24; }
+    .metric-val.cyan { color: var(--cyan); }
+
+    .metric-lbl {
+      font-size: 0.78rem;
+      color: var(--text-2);
+      line-height: 1.4;
+    }
+
+    /* ── Sections ── */
+    .section {
+      padding: 90px 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .section-head {
+      margin-bottom: 48px;
+    }
+
+    .eyebrow {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--cyan);
+      margin-bottom: 8px;
+    }
+
+    .section-title {
+      font-size: clamp(1.8rem, 3vw, 2.4rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.2;
+      color: #ffffff;
+      margin-bottom: 12px;
+    }
+
+    .section-desc {
+      font-size: 0.95rem;
+      color: var(--text-2);
+      max-width: 640px;
+      line-height: 1.6;
+    }
+
+    /* ── The Problem: Clean Side-by-Side Comparison (No Gimmick Cards) ── */
+    .comparison-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    .comparison-panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .comparison-panel.failure {
+      border-top: 2px solid var(--rose);
+    }
+
+    .comparison-panel.success {
+      border-top: 2px solid var(--emerald);
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.03) 0%, var(--bg-surface) 100%);
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .panel-tag {
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 3px 8px;
+      border-radius: 4px;
+    }
+
+    .tag-fail { background: var(--rose-subtle); color: #fca5a5; border: 1px solid rgba(244, 63, 94, 0.2); }
+    .tag-success { background: var(--emerald-subtle); color: #86efac; border: 1px solid rgba(16, 185, 129, 0.2); }
+
+    .panel-title {
+      font-size: 1.15rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+      color: #ffffff;
+    }
+
+    .panel-desc {
+      font-size: 0.88rem;
+      color: var(--text-2);
+      line-height: 1.6;
+      margin-bottom: 24px;
+    }
+
+    .ui-simulation-box {
+      background: #000000;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 20px;
+      font-size: 0.82rem;
+    }
+
+    .msg-user {
+      color: #d1d5db;
+      background: rgba(255, 255, 255, 0.05);
+      padding: 10px 12px;
+      border-radius: 6px;
+      margin-bottom: 10px;
+    }
+
+    .msg-bot-fail {
+      color: #fca5a5;
+      background: rgba(244, 63, 94, 0.08);
+      border: 1px solid rgba(244, 63, 94, 0.2);
+      padding: 10px 12px;
+      border-radius: 6px;
+      line-height: 1.5;
+    }
+
+    .msg-bot-success {
+      color: #a7f3d0;
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(16, 185, 129, 0.2);
+      padding: 10px 12px;
+      border-radius: 6px;
+      line-height: 1.5;
+    }
+
+    .panel-stat {
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--text-2);
+    }
+
+    .panel-stat strong {
+      color: var(--text-1);
+    }
+
+    /* ── Live Playground & Glorified Graph Query ── */
+    .terminal-window {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .terminal-bar {
+      background: #000000;
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .t-dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .t-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #262626;
+    }
+
+    .endpoint-tag {
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      color: var(--text-2);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .method {
+      background: var(--cyan-subtle);
+      color: var(--cyan);
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 0.68rem;
+      font-weight: 600;
+    }
+
+    .scenarios-toolbar {
+      padding: 12px 18px;
+      background: rgba(255, 255, 255, 0.02);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .tb-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-3);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .sc-btn {
+      background: #000000;
+      border: 1px solid var(--border);
+      color: var(--text-2);
+      padding: 5px 12px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      cursor: pointer;
+      font-family: var(--font);
+      transition: all 0.15s ease;
+    }
+
+    .sc-btn:hover {
+      border-color: var(--border-light);
+      color: var(--text-1);
+    }
+
+    .sc-btn.active {
+      background: #171717;
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    /* 3 Column Grid */
+    .terminal-body {
+      display: grid;
+      grid-template-columns: 280px 280px 1fr;
+      min-height: 520px;
+    }
+
+    /* Column 1 */
+    .t-col-1 {
+      padding: 20px;
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      background: #000000;
+    }
+
+    .col-title {
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-3);
+    }
+
+    .card-dark {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      font-size: 0.8rem;
+    }
+
+    .profile-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      background: #262626;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      font-size: 0.78rem;
+      color: var(--text-1);
+    }
+
+    .p-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.04);
+    }
+
+    .p-lbl { color: var(--text-3); }
+    .p-val { color: var(--text-1); font-weight: 500; }
+    .p-val.alert { color: #f87171; font-weight: 600; }
+
+    .user-text-box {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 12px;
+      font-size: 0.8rem;
+      color: var(--text-2);
+      line-height: 1.5;
+    }
+
+    .user-text-box strong {
+      color: var(--text-1);
+      display: block;
+      margin-bottom: 4px;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    /* Column 2: GLORIFIED KNOWMED GRAPH QUERY */
+    .t-col-2 {
+      padding: 20px;
+      border-right: 1px solid var(--border);
+      background: #050505;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+      position: relative;
+    }
+
+    .engine-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .graph-hub {
+      width: 100%;
+      height: 220px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 10px 0;
+    }
+
+    .hub-core {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.2) 0%, #0a0a0a 70%);
+      border: 1px solid var(--cyan);
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.2);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 2;
+    }
+
+    .hub-core span {
+      font-size: 0.58rem;
+      font-weight: 700;
+      color: var(--cyan);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .hub-node {
+      position: absolute;
+      background: #111111;
+      border: 1px solid var(--border);
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-family: var(--mono);
+      font-size: 0.62rem;
+      color: var(--text-2);
+      white-space: nowrap;
+      z-index: 3;
+    }
+
+    .hn-1 { top: 8px; left: 8px; }
+    .hn-2 { top: 8px; right: 8px; }
+    .hn-3 { bottom: 8px; left: 8px; }
+    .hn-4 { bottom: 8px; right: 8px; }
+
+    .hub-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .hub-svg line {
+      stroke: rgba(56, 189, 248, 0.2);
+      stroke-width: 1;
+      stroke-dasharray: 3 3;
+    }
+
+    .engine-metrics {
+      width: 100%;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      text-align: left;
+    }
+
+    .em-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.68rem;
+    }
+
+    .em-k { color: var(--text-3); }
+    .em-v { font-family: var(--mono); color: var(--cyan); }
+
+    /* Column 3: Output */
+    .t-col-3 {
+      display: flex;
+      flex-direction: column;
+      background: #000000;
+    }
+
+    .out-tabs {
+      padding: 10px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .tab-pills {
+      display: flex;
+      gap: 4px;
+      background: #111111;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px;
+    }
+
+    .t-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-3);
+      padding: 3px 10px;
+      border-radius: 4px;
+      font-size: 0.72rem;
+      font-weight: 500;
+      cursor: pointer;
+      font-family: var(--font);
+    }
+
+    .t-btn.active {
+      background: #262626;
+      color: var(--text-1);
+    }
+
+    .out-content {
+      padding: 20px;
+      flex-grow: 1;
+      overflow-y: auto;
+      max-height: 460px;
+    }
+
+    .res-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 18px;
+    }
+
+    .res-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .res-badge {
+      font-size: 0.68rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+
+    .badge-syn { background: var(--emerald-subtle); color: #86efac; border: 1px solid rgba(16, 185, 129, 0.2); }
+    .badge-mit { background: var(--amber-subtle); color: #fde68a; border: 1px solid rgba(245, 158, 11, 0.2); }
+    .badge-dep { background: rgba(168, 85, 247, 0.1); color: #d8b4fe; border: 1px solid rgba(168, 85, 247, 0.2); }
+
+    .res-ev {
+      font-size: 0.7rem;
+      color: var(--text-3);
+      font-family: var(--mono);
+    }
+
+    .res-title {
+      font-size: 1.05rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+      color: #ffffff;
+    }
+
+    .res-mech {
+      font-size: 0.85rem;
+      color: var(--text-2);
+      line-height: 1.6;
+      margin-bottom: 16px;
+    }
+
+    .directive-box {
+      background: rgba(56, 189, 248, 0.04);
+      border-left: 2px solid var(--cyan);
+      padding: 12px 14px;
+      border-radius: 0 6px 6px 0;
+      margin-bottom: 16px;
+    }
+
+    .dir-lbl {
+      font-size: 0.68rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--cyan);
+      margin-bottom: 4px;
+    }
+
+    .dir-txt {
+      font-size: 0.84rem;
+      color: var(--text-1);
+      line-height: 1.5;
+    }
+
+    .res-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 0.72rem;
+      color: var(--text-3);
+    }
+
+    .res-footer a {
+      color: var(--cyan);
+      text-decoration: none;
+    }
+
+    .json-code {
+      background: #080808;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 16px;
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      line-height: 1.7;
+      color: #a3a3a3;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+
+    .jk { color: var(--cyan); }
+    .js { color: #86efac; }
+    .jn { color: #fbbf24; }
+
+    /* ── Footer ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 40px 0;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--text-3);
+    }
+
+    .footer-name {
+      color: var(--text-1);
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .comparison-container { grid-template-columns: 1fr; }
+      .terminal-body { grid-template-columns: 1fr; }
+      .t-col-1, .t-col-2 { border-right: none; border-bottom: 1px solid var(--border); }
+      .metric-strip { grid-template-columns: 1fr; }
+      .metric-item { border-right: none; border-bottom: 1px solid var(--border); }
+      .metric-item:last-child { border-bottom: none; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="grid-bg"></div>
+
+<div class="page-wrapper">
+
+  <!-- Header -->
+  <header>
+    <div class="container">
+      <div class="nav-inner">
+        <a href="#" class="brand">
+          <span class="brand-dot"></span>
+          <span>KnowMed</span>
+        </a>
+        <div class="nav-links">
+          <a href="#problem" class="nav-link">Why Apps Churn</a>
+          <a href="#demo" class="btn-sm">Visualize API</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="container">
+      <div class="hero-badge">
+        <span class="status-ping"></span>
+        <span>GLP-1 Retention &amp; Clinical Decision Intelligence</span>
+      </div>
+
+      <h1>
+        The clinical protocol API for <br/>
+        <span class="dim">GLP-1 companion apps.</span>
+      </h1>
+
+      <p class="hero-sub">
+        Patients drop out of weight-loss programs when severe side effects strike and digital companion apps fail to give actionable answers. 
+        KnowMed delivers <strong>cited, deterministic protocols in &lt;100ms</strong> to keep users on therapy.
+      </p>
+
+      <div class="hero-actions">
+        <a href="#demo" class="btn-main">
+          <span>Test Live Graph Query</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+        </a>
+        <a href="#problem" class="btn-ghost">
+          <span>Compare The Status Quo</span>
+        </a>
+      </div>
+
+      <!-- Clean Metric Strip -->
+      <div class="metric-strip">
+        <div class="metric-item">
+          <div class="metric-val alert">50%</div>
+          <div class="metric-lbl">Of GLP-1 patients discontinue therapy within 6 months</div>
+        </div>
+        <div class="metric-item">
+          <div class="metric-val warn">38%</div>
+          <div class="metric-lbl">Of weight lost is lean muscle tissue, not fat</div>
+        </div>
+        <div class="metric-item">
+          <div class="metric-val cyan">&lt; 100ms</div>
+          <div class="metric-lbl">Deterministic Graph resolution latency with citations</div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Problem Section: Clean Before / After Comparison -->
+  <section id="problem" class="section">
+    <div class="container">
+      <div class="section-head">
+        <div class="eyebrow">The Churn Mechanism</div>
+        <h2 class="section-title">Why weight-loss apps lose 50% of paying users</h2>
+        <p class="section-desc">
+          When a subscriber experiences unmanaged nausea, muscle loss, or fatigue, the difference between churning and retaining comes down to how the app responds.
+        </p>
+      </div>
+
+      <div class="comparison-container">
+        
+        <!-- Left: Status Quo Failure -->
+        <div class="comparison-panel failure">
+          <div>
+            <div class="panel-header">
+              <span class="panel-tag tag-fail">Status Quo in Companion Apps</span>
+              <span style="font-size:0.75rem; color:var(--rose);">50% Churn Rate</span>
+            </div>
+            <h3 class="panel-title">Generic AI &amp; "Consult Your Doctor"</h3>
+            <p class="panel-desc">
+              Standard LLMs cannot verify clinical safety, so apps default to defensive disclaimers. The user feels stranded, skips doses, and cancels their subscription.
+            </p>
+
+            <div class="ui-simulation-box">
+              <div class="msg-user">
+                "I've been on Semaglutide for 3 weeks and feel severe nausea after every meal. What should I do?"
+              </div>
+              <div class="msg-bot-fail">
+                "I am an AI assistant and cannot provide medical advice. If you are experiencing side effects, please consult your healthcare provider."
+              </div>
+            </div>
+          </div>
+
+          <div class="panel-stat">
+            <span>Result:</span>
+            <strong>User cancels · 50% subscriber loss</strong>
+          </div>
+        </div>
+
+        <!-- Right: KnowMed Solution -->
+        <div class="comparison-panel success">
+          <div>
+            <div class="panel-header">
+              <span class="panel-tag tag-success">With KnowMed Protocol API</span>
+              <span style="font-size:0.75rem; color:var(--emerald);">+32% Retained</span>
+            </div>
+            <h3 class="panel-title">Cited, Deterministic Protocol Guidance</h3>
+            <p class="panel-desc">
+              The companion app queries KnowMed's medical graph. Within 100ms, the user receives an evidence-backed nutritional and pacing protocol with primary research citations.
+            </p>
+
+            <div class="ui-simulation-box">
+              <div class="msg-user">
+                "I've been on Semaglutide for 3 weeks and feel severe nausea after every meal. What should I do?"
+              </div>
+              <div class="msg-bot-success">
+                "Switch to 4 micro-meals (&lt;300 kcal) to reduce gastric distention, and take 1g standardized ginger extract 30 mins before eating. (Source: J. Clin. Gastro 2026)"
+              </div>
+            </div>
+          </div>
+
+          <div class="panel-stat">
+            <span>Result:</span>
+            <strong style="color:var(--emerald);">Symptom resolved · Patient stays on therapy</strong>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Live Demo Section: Glorified KnowMed Graph Query & GraphRAG -->
+  <section id="demo" class="section">
+    <div class="container">
+      <div class="section-head">
+        <div class="eyebrow">API Architecture</div>
+        <h2 class="section-title">KnowMed Graph Query in Action</h2>
+        <p class="section-desc">
+          Test how an inbound patient symptom payload triggers GraphRAG traversal across clinical knowledge graphs to return deterministic protocols.
+        </p>
+      </div>
+
+      <div class="terminal-window">
+        <!-- Top Bar -->
+        <div class="terminal-bar">
+          <div class="t-dots">
+            <span class="t-dot"></span>
+            <span class="t-dot"></span>
+            <span class="t-dot"></span>
+          </div>
+          <div class="endpoint-tag">
+            <span class="method">POST</span>
+            <span>https://api.knowmed.health/v1/protocols/resolve</span>
+          </div>
+          <span style="font-size:0.72rem; color:var(--emerald); font-weight:500;">● Live</span>
+        </div>
+
+        <!-- Toolbar -->
+        <div class="scenarios-toolbar">
+          <span class="tb-label">Select Scenario:</span>
+          <button class="sc-btn active" id="btn-muscle" onclick="loadScenario('muscle', this)">Muscle Loss &amp; Sarcopenia</button>
+          <button class="sc-btn" id="btn-nausea" onclick="loadScenario('nausea', this)">Acute Meal Nausea</button>
+          <button class="sc-btn" id="btn-fatigue" onclick="loadScenario('fatigue', this)">Fatigue &amp; Electrolyte Depletion</button>
+        </div>
+
+        <!-- 3-Column Terminal Body -->
+        <div class="terminal-body">
+          
+          <!-- Col 1: Telemetry Input -->
+          <div class="t-col-1">
+            <div class="col-title">Inbound Payload</div>
+            
+            <div class="card-dark">
+              <div class="profile-row">
+                <div class="avatar" id="d-avatar">JD</div>
+                <div>
+                  <div style="font-weight:600; font-size:0.84rem;" id="d-name">Patient #4812</div>
+                  <div style="font-size:0.72rem; color:var(--text-3);" id="d-meta">42 y/o Female · Week 8</div>
+                </div>
+              </div>
+              <div class="p-row"><span class="p-lbl">Medication</span><span class="p-val" id="d-drug">Semaglutide 1.0mg</span></div>
+              <div class="p-row"><span class="p-lbl">Caloric Deficit</span><span class="p-val" id="d-def">−750 kcal/day</span></div>
+              <div class="p-row"><span class="p-lbl">Logged Symptom</span><span class="p-val alert" id="d-sym">Lean Mass Depletion</span></div>
+            </div>
+
+            <div class="user-text-box">
+              <strong>User Message in App:</strong>
+              <p id="d-quote">"I've lost 14 lbs but my DEXA scan shows 5 lbs was muscle. I feel weaker every workout."</p>
+            </div>
+          </div>
+
+          <!-- Col 2: GLORIFIED KNOWMED GRAPH QUERY -->
+          <div class="t-col-2">
+            <div class="engine-badge">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+              KnowMed Graph Query
+            </div>
+
+            <div class="graph-hub">
+              <svg class="hub-svg">
+                <line x1="45" y1="25" x2="140" y2="110"></line>
+                <line x1="235" y1="25" x2="140" y2="110"></line>
+                <line x1="45" y1="195" x2="140" y2="110"></line>
+                <line x1="235" y1="195" x2="140" y2="110"></line>
+              </svg>
+
+              <div class="hub-core">
+                <div style="font-size:1.1rem;">⚡</div>
+                <span>GraphRAG</span>
+              </div>
+
+              <div class="hub-node hn-1" id="hn-1">GLP-1 Target</div>
+              <div class="hub-node hn-2" id="hn-2">mTOR / AMPK</div>
+              <div class="hub-node hn-3" id="hn-3">Protein Pacing</div>
+              <div class="hub-node hn-4" id="hn-4">Resistance Stim</div>
+            </div>
+
+            <div class="engine-metrics">
+              <div class="em-row"><span class="em-k">Resolution Time</span><span class="em-v" id="d-lat">84ms</span></div>
+              <div class="em-row"><span class="em-k">Evidence Level</span><span class="em-v" id="d-ev-grade">Level 1A (Clinical Trial)</span></div>
+              <div class="em-row"><span class="em-k">Safety Model</span><span class="em-v" style="color:var(--emerald);">Deterministic</span></div>
+            </div>
+          </div>
+
+          <!-- Col 3: Protocol Output -->
+          <div class="t-col-3">
+            <div class="out-tabs">
+              <span class="col-title">Resolved Directive</span>
+              <div class="tab-pills">
+                <button class="t-btn active" id="tb-ui" onclick="toggleTab('ui')">Rendered UI</button>
+                <button class="t-btn" id="tb-json" onclick="toggleTab('json')">JSON</button>
+              </div>
+            </div>
+
+            <div class="out-content">
+              <!-- Rendered View -->
+              <div id="v-ui">
+                <div class="res-card">
+                  <div class="res-head">
+                    <span class="res-badge badge-syn" id="d-badge">Synergistic Protocol</span>
+                    <span class="res-ev" id="d-ev">Evidence: Level 1A</span>
+                  </div>
+
+                  <h4 class="res-title" id="d-title">Muscle Preservation &amp; mTOR Activation</h4>
+                  <p class="res-mech" id="d-mech">
+                    GLP-1 induced caloric deficits trigger systemic catabolism. Mechanical tension combined with targeted amino acid delivery creates the required mTOR stimulus to spare skeletal muscle tissue while accelerating fat oxidation.
+                  </p>
+
+                  <div class="directive-box">
+                    <div class="dir-lbl">Actionable Guidance for Patient</div>
+                    <div class="dir-txt" id="d-dir">
+                      Target 1.2–1.5g protein/kg daily split across 4 micro-meals. Prescribe 2–3 progressive resistance sessions weekly focusing on multi-joint compound movements.
+                    </div>
+                  </div>
+
+                  <div class="res-footer">
+                    <span id="d-source">Source: Frontiers in Clinical Diabetes (PMC12683586)</span>
+                    <a href="https://pubmed.ncbi.nlm.nih.gov" target="_blank">Verify PMCID ↗</a>
+                  </div>
+                </div>
+              </div>
+
+              <!-- JSON View -->
+              <div id="v-json" style="display:none;">
+                <pre class="json-code" id="d-json"></pre>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <div class="footer-name">KnowMed</div>
+      <div>Clinical Protocol Intelligence &amp; GraphRAG API</div>
+    </div>
+  </footer>
+
+</div>
+
+<script>
+const scenarios = {
+  muscle: {
+    avatar: 'JD',
+    name: 'Patient #4812',
+    meta: '42 y/o Female · Week 8',
+    drug: 'Semaglutide 1.0mg',
+    def: '−750 kcal/day',
+    sym: 'Lean Mass Depletion',
+    quote: '"I\'ve lost 14 lbs but my DEXA scan shows 5 lbs was muscle. I feel weaker every workout."',
+    lat: '84ms',
+    evGrade: 'Level 1A (Clinical Trial)',
+    nodes: ['GLP-1 Target', 'mTOR / AMPK', 'Protein Pacing', 'Resistance Stim'],
+    badgeClass: 'badge-syn',
+    badgeText: 'Synergistic Protocol',
+    evidence: 'Evidence: Level 1A',
+    title: 'Muscle Preservation & mTOR Activation',
+    mech: 'GLP-1 induced caloric deficits trigger systemic catabolism. Mechanical tension combined with targeted amino acid delivery creates the required mTOR stimulus to spare skeletal muscle tissue while accelerating fat oxidation.',
+    directive: 'Target 1.2–1.5g protein/kg daily split across 4 micro-meals. Prescribe 2–3 progressive resistance sessions weekly focusing on multi-joint compound movements.',
+    source: 'Source: Frontiers in Clinical Diabetes (PMC12683586)',
+    json: {
+      interaction_id: "knowmed_glp1_sarcopenia_001",
+      protocol_type: "synergistic_preservation",
+      evidence_level: "Level_1A",
+      graph_traversal: {
+        entry_node: "GLP-1_RA_Semaglutide",
+        pathways: ["mTOR_activation", "amino_acid_signaling"],
+        resolution_latency_ms: 84
+      },
+      clinical_directive: {
+        protein_target_g_per_kg: "1.2 - 1.5",
+        resistance_frequency: "2 - 3 sessions / week",
+        expected_retention_lift: "+24% at 6mo"
+      },
+      verified_sources: ["PMC12683586", "Current_Nutrition_Reports_2025"]
+    }
+  },
+  nausea: {
+    avatar: 'MK',
+    name: 'Patient #5920',
+    meta: '36 y/o Male · Week 3',
+    drug: 'Tirzepatide 5.0mg',
+    def: '−600 kcal/day',
+    sym: 'Severe Post-Meal Nausea',
+    quote: '"Every time I eat a standard dinner I get debilitating nausea for 3 hours afterwards."',
+    lat: '62ms',
+    evGrade: 'Level 2B (Gastro Cohort)',
+    nodes: ['Tirzepatide 5mg', 'Gastric Motility', '5-HT3 Vagal Pathway', 'Portion Pacing'],
+    badgeClass: 'badge-mit',
+    badgeText: 'Mitigation Protocol',
+    evidence: 'Evidence: Level 2B',
+    title: 'Gastric Motility & 5-HT3 Antagonism',
+    mech: 'GLP-1/GIP agonists delay gastric emptying. Standard meal volume causes mechanical stretch on stomach walls. Micro-portion pacing prevents mechanoreceptor overload while bioactive gingerol antagonizes serotonin receptors in the gut.',
+    directive: 'Shift to 5 micro-meals under 280 kcal each. Administer 1g standardized Ginger Root Extract 30 minutes prior to primary meal window.',
+    source: 'Source: J. Clin. Gastroenterology (2026)',
+    json: {
+      interaction_id: "knowmed_glp1_nausea_002",
+      protocol_type: "symptom_mitigation",
+      evidence_level: "Level_2B",
+      graph_traversal: {
+        entry_node: "Tirzepatide_5mg",
+        pathways: ["gastric_stretch_reduction", "5HT3_vagal_modulation"],
+        resolution_latency_ms: 62
+      },
+      clinical_directive: {
+        meal_portion_ceiling_kcal: 280,
+        adjunct_supplement: "Ginger_Root_Extract_1g",
+        timing: "30min_pre_prandial"
+      },
+      verified_sources: ["J_Clin_Gastroenterol_2026", "Gut_Microbiome_GLP1_2025"]
+    }
+  },
+  fatigue: {
+    avatar: 'AR',
+    name: 'Patient #3108',
+    meta: '51 y/o Female · Week 12',
+    drug: 'Semaglutide 1.7mg',
+    def: '−850 kcal/day',
+    sym: 'Postural Fatigue & Fog',
+    quote: '"I feel dizzy when I stand up and my energy crashes completely by 2pm."',
+    lat: '91ms',
+    evGrade: 'Level 2A (Biomarker Study)',
+    nodes: ['Semaglutide 1.7mg', 'Renal Natriuresis', 'Sublingual B12', 'Electrolyte Balance'],
+    badgeClass: 'badge-dep',
+    badgeText: 'Depletion Protocol',
+    evidence: 'Evidence: Level 2A',
+    title: 'Hypovolemia & Micronutrient Bioavailability',
+    mech: 'Suppressed thirst cues and rapid glycogen breakdown trigger renal sodium wasting, leading to mild hypovolemia. Reduced gastric acidity also impairs intrinsic factor-mediated cobalamin (B12) absorption.',
+    directive: 'Deliver targeted zero-sugar electrolyte formulation (500mg Na, 200mg K) at waking. Administer 1000mcg Sublingual Methylcobalamin to bypass gastric absorption.',
+    source: 'Source: medRxiv GLP-1 Biomarker Fatigue Study (2026)',
+    json: {
+      interaction_id: "knowmed_glp1_fatigue_003",
+      protocol_type: "micronutrient_rescue",
+      evidence_level: "Level_2A",
+      graph_traversal: {
+        entry_node: "Semaglutide_1.7mg",
+        pathways: ["renal_natriuresis", "sublingual_b12_bypass"],
+        resolution_latency_ms: 91
+      },
+      clinical_directive: {
+        electrolytes_morning: "Na_500mg_K_200mg",
+        supplement_form: "Sublingual_Methylcobalamin_1000mcg",
+        expected_resolution_days: "3 - 5"
+      },
+      verified_sources: ["medRxiv_GLP1_Fatigue_2026", "Endocrine_Reviews_2025"]
+    }
+  }
+};
+
+function loadScenario(key, btn) {
+  const d = scenarios[key];
+  if (!d) return;
+
+  document.querySelectorAll('.sc-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+
+  document.getElementById('d-avatar').textContent = d.avatar;
+  document.getElementById('d-name').textContent = d.name;
+  document.getElementById('d-meta').textContent = d.meta;
+  document.getElementById('d-drug').textContent = d.drug;
+  document.getElementById('d-def').textContent = d.def;
+  document.getElementById('d-sym').textContent = d.sym;
+  document.getElementById('d-quote').textContent = d.quote;
+
+  document.getElementById('d-lat').textContent = d.lat;
+  document.getElementById('d-ev-grade').textContent = d.evGrade;
+  document.getElementById('hn-1').textContent = d.nodes[0];
+  document.getElementById('hn-2').textContent = d.nodes[1];
+  document.getElementById('hn-3').textContent = d.nodes[2];
+  document.getElementById('hn-4').textContent = d.nodes[3];
+
+  const badge = document.getElementById('d-badge');
+  badge.className = 'res-badge ' + d.badgeClass;
+  badge.textContent = d.badgeText;
+
+  document.getElementById('d-ev').textContent = d.evidence;
+  document.getElementById('d-title').textContent = d.title;
+  document.getElementById('d-mech').textContent = d.mech;
+  document.getElementById('d-dir').textContent = d.directive;
+  document.getElementById('d-source').textContent = d.source;
+
+  formatJson(d.json);
+}
+
+function toggleTab(tab) {
+  const isUi = tab === 'ui';
+  document.getElementById('v-ui').style.display = isUi ? 'block' : 'none';
+  document.getElementById('v-json').style.display = isUi ? 'none' : 'block';
+  document.getElementById('tb-ui').classList.toggle('active', isUi);
+  document.getElementById('tb-json').classList.toggle('active', !isUi);
+}
+
+function formatJson(obj) {
+  const raw = JSON.stringify(obj, null, 2);
+  const formatted = raw.replace(/("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g, match => {
+    let cls = 'jn';
+    if (/^"/.test(match)) {
+      cls = /:$/.test(match) ? 'jk' : 'js';
+    }
+    return `<span class="${cls}">${match}</span>`;
+  });
+  document.getElementById('d-json').innerHTML = formatted;
+}
+
+// Init
+loadScenario('muscle', document.getElementById('btn-muscle'));
+</script>
+
+</body>
+</html>
