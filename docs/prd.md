@@ -1,325 +1,111 @@
 # Product Requirements Document — KnowMed
 ### Working Name: **KnowMed**
-*Template: Lenny Rachitsky's Product 1-Pager | Version: v0.2 | July 2026 — Revised after critical analysis*
+*Version: v0.3 | August 2026 | Strategic Pivot: High-Impact Micro-Domains → Biomedical AI Research Infrastructure*
+
+---
+
+## 📌 Version Changelog: v0.2 → v0.3
+
+> **What was in v0.2:**
+> v0.2 positioned KnowMed as a broad multi-protocol interaction search engine for general health-conscious consumers (e.g. asking about creatine + intermittent fasting + sleep supplements), relying on generic B2C subscriptions and broad API integrations.
+>
+> **What Changed in v0.3:**
+> v0.3 executes a deliberate **Niche-First Beachhead Strategy**. Instead of boiling the ocean of general wellness, KnowMed targets specific, high-urgency, low-competition micro-domains where user pain is immediate, willingness-to-pay is proven, and existing LLMs fail:
+> 1. **Beachhead Micro-Domain 1: GLP-1 & Clinical Weight Loss Retention Layer** (Solving the 50% 6-month patient churn caused by unmitigated nausea, sarcopenic muscle loss, and fatigue).
+> 2. **Beachhead Micro-Domain 2: Elite Sports & Endurance Protocol Stacking** (Optimizing recovery, electrolyte kinetics, and anti-catabolic signaling under extreme physical stress).
+> 3. **The Long-Term Expansion:** Once the graph schema, extraction pipeline, deterministic GraphRAG, and validator loops are proven and monetized in these beachheads, KnowMed scales outward to become the **Universal Grounded Knowledge & Protocol Infrastructure Layer for Upcoming AI Research Models & Next-Gen Biomedical LLMs**.
 
 ---
 
 ## 📝 Description: What is it?
 
-KnowMed is a **Health Protocol Intelligence Layer** — a queryable, evidence-linked system that answers two classes of questions no existing product answers well:
+KnowMed is a **Clinical Protocol Intelligence & Deterministic GraphRAG Platform**.
 
-1. **Single-protocol:** "What does creatine do, how does it work biologically, and what is the evidence?"
-2. **Multi-protocol interaction:** "What happens when I combine creatine + resistance training + sleep deprivation — do they conflict, synergize, or cancel?"
+It translates complex scientific literature, clinical trials, and structured pharmacological databases into an interconnected, cited knowledge graph that models **what happens when health interventions, medications, and lifestyle protocols interact**.
 
-The second question is the actual product. Every other health information source (Examine.com, Huberman Lab, WebMD, ChatGPT) covers individual protocols. No system today models what happens when you stack interventions — which is what every real person actually does.
+### The Strategic Two-Horizon Model
 
-The system is built on validated scientific relationships structured as:
-> **Protocol → Mechanism → Outcome → Source**
-
-And extended with:
-> **Protocol A + Protocol B → Interaction Effect → Combined Outcome → Source**
-
-The core experience for the builder is:
-> Import structured data → Extend with extracted interactions → Doctor/researcher validates → Queryable as a graph → Pluggable into other products via API.
-
-The core experience for the end user is:
-> Ask a real question → Get a structured answer → See the mechanism → See the interaction effects → Trace every claim to a source.
+```
+┌────────────────────────────────────────────────────────────────────────┐
+│                        HORIZON 1: THE BEACHHEADS                       │
+│    High-Pain, Low-Competition Micro-Domains with Immediate Revenue     │
+│  - GLP-1 Adherence & Side-Effect Protocols (Semaglutide, Tirzepatide)  │
+│  - Sports Performance & Recovery Protocols (Combat, Endurance)         │
+└───────────────────────────────────┬────────────────────────────────────┘
+                                    │  Proven Graph Engine,
+                                    │  Validated Subgraphs,
+                                    │  API Data Pipelines
+                                    ▼
+┌────────────────────────────────────────────────────────────────────────┐
+│                   HORIZON 2: AI RESEARCH INFRASTRUCTURE                │
+│    The Grounded Knowledge Layer for Next-Gen Biomedical & Health AI    │
+│  - Plug-and-play Deterministic GraphRAG for Clinical AI Models         │
+│  - Auditable, Zero-Hallucination Medical Knowledge Graph for Research  │
+└────────────────────────────────────────────────────────────────────────┘
+```
 
 ---
 
 ## 🔧 Problem: What problem is this solving?
 
-**No system models what happens when health interventions are combined.**
+### 1. The Micro-Domain Crisis (GLP-1 Telehealth & Sports Performance)
+* **The GLP-1 Retention Cliff:** Telehealth platforms (Noom, Ro, Hims, Calibrate) prescribe GLP-1s at record volume, but lose **50% of patients within 6 months**. Patients suffer from severe nausea, lethargy, and up to **38% lean muscle loss**.
+* **The App Bottleneck:** Companion apps rely on generic LLM chatbots that default to *"I am an AI, consult your doctor."* Patients feel abandoned and cancel ($3,500+ LTV lost per user).
+* **The Sports Performance Void:** Athletes stack supplements, training regimens, and hydration protocols based on hearsay because no system models compound biochemical interactions under fatigue and caloric deficits.
 
-The single-protocol problem is largely solved:
-- Examine.com covers 3,000+ supplements with cited evidence
-- Huberman Lab covers protocols with mechanism explanations
-- PubMed has primary research for any single intervention
-
-The multi-protocol problem is completely unsolved:
-- "I'm doing intermittent fasting + resistance training + taking creatine. Does the fasting negate the creatine? Do I time them differently?"
-- "I take magnesium glycinate for sleep and do cold exposure in the morning. Are these synergistic or do they interfere?"
-- "I'm 47, doing endurance training, and taking vitamin D. What does the evidence say about this combination for my demographic?"
-
-These are the questions real people ask. No single source answers them. The answer requires cross-domain knowledge, interaction modeling, and synthesis — exactly what a knowledge graph enables and what an LLM alone cannot reliably do without grounding.
-
-**The secondary problem:** Every existing AI health tool (ChatGPT, Gemini, Perplexity) will generate a fluent answer to the above questions — with no guarantee it is correct, and no verifiable source. KnowMed's answer is grounded in validated structured knowledge. Every claim traces to a source.
+### 2. The Macro Problem in Biomedical AI Research
+* **The Hallucination Barrier:** Foundation LLMs hallucinate biomedical pathways, drug-supplement interactions, and molecular consequences.
+* **Lack of Grounded Knowledge Infrastructure:** Next-generation health AI models require structured, relationship-mapped, citation-grounded subgraphs to perform safe multi-step reasoning.
 
 ---
 
-## 🔎 Why: How do we know this is real and worth solving?
+## 🎯 Target Micro-Domains (Phase 1 & 2 Focus)
 
-1. **The multi-protocol gap is confirmed by competitive analysis.** Examine.com (the closest competitor) covers single supplements. Huberman Lab covers single protocols. PrimeKG/SPOKE/Hetionet cover molecular pathways for researchers. Nobody at the consumer level models protocol combinations with cited evidence.
-
-2. **People already combine interventions — they just have no guidance.** The average health-conscious person takes 3–5 supplements and follows 2–4 lifestyle protocols simultaneously. They make these stacking decisions based on Reddit posts and podcast clips. The demand is massive and currently underserved.
-
-3. **Programmatic import from structured databases validates the approach before manual extraction.** DrugBank has 14,000+ drug-mechanism-effect relationships available for import. This is free, structured, and validated. We can have 5,000+ relationships in the graph before touching the manual extraction pipeline — proving the architecture works before committing to the slow path.
-
-4. **Both B2C and B2B revenue paths are real.**
-   - B2C: Subscription for the query interface — same model as Examine+ ($9–19/month)
-   - B2B: API layer pluggable into health apps, DocuSense, and similar tools that need verified health knowledge retrieval
-
-5. **Doctor/researcher validation as quality moat is still valid.** Every interaction-layer relationship validated by a medical professional is defensible in a way no automated system can replicate.
-
----
-
-## 🏆 Success: How do we know if we've solved this problem?
-
-**Primary Metric (North Star):** Number of multi-protocol interaction questions answered correctly, with citations, that a user confirms as useful.
-
-**Phase-by-phase thresholds:**
-
-| Phase | Metric | Threshold |
-|---|---|---|
-| **Phase 1 — Data import** | Structured DB relationships in graph | 5,000+ from DrugBank/supplement DBs, queryable |
-| **Phase 2 — Schema + extraction** | Extended schema live, extraction pipeline running | Interaction edges modeled; first 50 interaction relationships extracted |
-| **Phase 3 — Validation** | Researcher validates interaction layer | ≥ 80% of extracted interaction relationships accepted without edits |
-| **Phase 4 — Query engine** | Multi-protocol query working end-to-end | 9/10 test multi-protocol questions return correct cited answer |
-| **Phase 5 — API layer** | First external integration | At least one other product (DocuSense or external) using KnowMed as a knowledge source |
-| **Phase 6 — Monetization** | First paying users | ≥ 10 paying subscribers OR 1 B2B API contract |
-
-**The single metric that triggers a stop:** If more than 30% of interaction-layer answers are rated "wrong or unsupported" by the validator, halt and fix extraction before adding more content.
-
----
-
-## 🌍 Audience: Who are we building for?
-
-*(See full ICP Document — `docs/icp_document.md` v0.2)*
-
-Priority order:
-1. **The Builder (Max)** — needs working infrastructure that doesn't need to be rebuilt, clear schema, reliable pipeline, and a path to monetization
-2. **The Validator (Medical researcher)** — needs a fast, frictionless review interface; their job is now reviewing synthesized interaction answers, not raw triples
-3. **The Protocol Stacker** — the end user; a health-conscious person who combines multiple interventions and needs evidence-based guidance on interactions
-4. **B2B Integrators** — other products (DocuSense, health apps) that use KnowMed as a knowledge API
-
----
-
-## 🔬 What: What does this system look like at each layer?
-
-### 1. Knowledge Schema (Extended — Non-negotiable from day one)
-
-**Single-protocol relationship:**
-```json
-{
-  "id": "uuid",
-  "protocol": "Creatine supplementation",
-  "dose": "3–5g/day",
-  "conditions": ["resistance training", "healthy adults"],
-  "mechanism": "Increases phosphocreatine availability in skeletal muscle",
-  "outcome": "Increased short-burst power output",
-  "outcome_magnitude": "moderate",
-  "evidence_strength": "strong",
-  "source": "DrugBank DB00148 / Examine.com",
-  "source_type": "structured_db",
-  "status": "validated",
-  "validated_by": "structured_db_import",
-  "validated_at": "2026-07-14",
-  "contradicted_by": []
-}
-```
-
-**Multi-protocol interaction relationship (the unique layer):**
-```json
-{
-  "id": "uuid",
-  "protocols": ["Creatine supplementation", "Resistance training"],
-  "interaction_type": "synergistic",
-  "combined_mechanism": "Resistance training upregulates GLUT4 expression; creatine increases ATP availability — both mechanisms compound to improve power output beyond either alone",
-  "combined_outcome": "Greater hypertrophy and strength gain than either intervention alone",
-  "evidence_strength": "moderate",
-  "conditions": ["well-rested", "adequate protein intake"],
-  "source": "PubMed PMC3143906",
-  "status": "validated",
-  "validated_by": "dr_reviewer",
-  "validated_at": "2026-07-14"
-}
-```
-
-**Interaction types:** `synergistic` | `additive` | `antagonistic` | `conditional` | `unknown`
-
-### 2. Data Pipeline (Revised)
-
-```
-LAYER 1: Structured database import (programmatic, no LLM, no doctor)
-   DrugBank → drug-mechanism-effect relationships
-   Examine.com structured data → supplement protocol-outcome relationships
-   USDA FoodData Central → nutrition-effect relationships
-   Reactome → biological pathway connections
-        ↓
-LAYER 2: LLM extraction (Claude API) — ONLY for interaction layer
-   Identify papers/textbook sections describing combined protocols
-   Extract interaction relationships in extended schema
-        ↓
-LAYER 3: Validator review (doctor/paid researcher)
-   Reviews synthesized interaction answers, not raw triples
-   Approves / corrects / rejects
-        ↓
-LAYER 4: PostgreSQL + pgvector (single database, no sync overhead)
-   Relational storage + vector embeddings in one system
-        ↓
-LAYER 5: Query engine
-   Natural language → semantic search → graph traversal → LLM synthesis → cited answer
-   Single-protocol queries: "What does creatine do?"
-   Multi-protocol queries: "What happens when I combine creatine + fasting?"
-        ↓
-LAYER 6: API layer (B2B integration point)
-   REST API with authentication
-   Pluggable into DocuSense, BridgeAI, external health apps
-```
-
-### 3. Database: PostgreSQL + pgvector (single database)
-
-**Why not Neo4j (yet):**
-- For ≤5,000 nodes: Postgres JSON + recursive CTEs handle graph traversal efficiently
-- pgvector gives vector similarity search inside the same database — zero sync overhead
-- Migrate to Neo4j when validated relationships exceed 20,000 and query performance degrades
-- That is 12–18 months away at realistic build velocity
-
-**Tables:**
-- `protocols` — name, category, dose, conditions, source_type
-- `mechanisms` — description, biological_level
-- `outcomes` — description, valence, magnitude
-- `sources` — citation, type, url, evidence_grade
-- `single_relationships` — protocol→mechanism→outcome with full extended schema
-- `interaction_relationships` — multi-protocol interaction layer
-- `embeddings` — pgvector column on protocols, mechanisms, outcomes for semantic search
-
-### 4. Query Experience (the product)
-
-**Input:** Plain-language question — "Does combining intermittent fasting with creatine supplementation reduce the effectiveness of creatine?"
-
-**Output:**
-```
-Based on 3 validated sources:
-
-↳ Creatine supplementation [3-5g/day]
-   Mechanism: Increases phosphocreatine in skeletal muscle
-   Outcome: Greater short-burst power output
-   Evidence: Strong (multiple RCTs)
-
-↳ Intermittent fasting (16:8)
-   Mechanism: Suppresses mTOR during fasted window
-   Outcome: Reduced acute muscle protein synthesis during fast
-   Evidence: Moderate
-
-↳ INTERACTION: Conditional — timing dependent
-   Combined mechanism: mTOR suppression from fasting may blunt creatine-driven ATP gains
-   if training occurs in fasted state. Timing creatine intake to the fed window removes conflict.
-   Evidence: Weak (limited direct combination studies)
-   Source: PMC XXXXXXX, Examine.com creatine + fasting entry
-
-Recommendation: Take creatine post-workout in your eating window. Evidence for conflict
-when properly timed: none. Evidence for conflict when fasted: weak but plausible.
-```
-
-Every claim links to its source. Every interaction is labelled by evidence strength. The answer is not a chatbot guess — it is a structured synthesis of validated graph data.
-
-### 5. Validator Interface (Phase 3)
-
-The validator no longer reviews raw triples. They review the synthesized answer above and say:
-- ✅ This is correct and well-supported
-- ✏️ This claim is wrong — correction: [text]
-- ❌ This interaction is not supported by the cited source
-
-This is faster (10 interactions reviewed per hour vs. 30 triples), more engaging (they see the context), and higher value (they're validating answers, not raw data).
-
-### 6. API Layer (Phase 5 — B2B integration path)
-
-```bash
-POST /api/v1/query
-{
-  "question": "What happens when I combine magnesium glycinate and cold exposure for sleep?",
-  "protocols": ["magnesium glycinate", "cold exposure"],
-  "output_format": "structured"
-}
-```
-
-This endpoint becomes the intelligence layer plugged into DocuSense, BridgeAI, or any external health product.
-
----
-
-## 🧪 How: The Experiment Plan
-
-**Phase 0 — Done**
-- 12 relationships extracted from OpenStax A&P 2e Ch. 10.6
-- NetworkX POC in Google Colab
-- Limitation: no persistence, no vector search, schema too simple
-
-**Phase 1 — Database import + schema (Weeks 1–3)**
-- Set up PostgreSQL + pgvector
-- Define extended schema (all fields including dose, conditions, evidence_strength, interactions)
-- Import DrugBank supplement data + Examine.com structured supplement outcomes programmatically
-- Target: 3,000–5,000 single-protocol relationships in graph without touching LLM
-- Gate: 5,000 relationships importable, schema stable, basic Cypher-equivalent queries working
-
-**Phase 2 — Interaction extraction (Weeks 4–7)**
-- Build Claude API pipeline targeting interaction-describing research papers (not textbooks)
-- Sources: PubMed review papers on supplement combinations, protocol combination studies
-- Output: 100+ candidate interaction relationships in extended schema
-- Gate: 80%+ accepted by validator without edits
-
-**Phase 3 — Validation interface (Weeks 8–10)**
-- FastAPI + minimal HTML interface
-- Validator sees synthesized answer, not raw triple
-- Approve / correct / reject flow
-- Gate: Validator completes 20 interaction reviews in under 30 minutes, unassisted
-
-**Phase 4 — Query engine (Weeks 11–14)**
-- Semantic search → graph traversal → LLM synthesis → cited structured answer
-- Handles single-protocol and multi-protocol questions
-- Gate: 9/10 test questions return correct, cited, useful answer (tested against known-answer set)
-
-**Phase 5 — API + integration (Month 4–5)**
-- REST API with auth and rate limiting
-- First integration: KnowMed as knowledge retrieval layer inside DocuSense or BridgeAI
-- Gate: At least one working B2B integration producing correct answers
-
-**Phase 6 — Consumer query UI + monetization (Month 5–6)**
-- Clean query interface for end users
-- Subscription or freemium model
-- Gate: 10+ paying subscribers OR 1 B2B API contract signed
-
----
-
-## ⏳ When: Milestones
-
-| Milestone | Target | What Ships |
-|---|---|---|
-| **Schema locked** | Week 1 | Extended schema defined and documented. Nothing enters the graph until this is done. |
-| **Import pipeline live** | Week 3 | 3,000–5,000 relationships imported from DrugBank/structured sources |
-| **Interaction extraction running** | Week 7 | 100+ candidate interaction relationships extracted from research papers |
-| **Validator interface live** | Week 10 | Validator using interface independently |
-| **Query engine working** | Week 14 | End-to-end: question → cited structured answer |
-| **First API integration** | Month 5 | KnowMed powering at least one other product |
-| **First paying user** | Month 6 | Subscription or B2B contract |
-
----
-
-## 🛠️ Technical Decisions — Final
-
-| Decision | Choice | Rationale |
-|---|---|---|
-| **Primary database** | PostgreSQL + pgvector | One database, vector search built in, no sync overhead, proven at scale |
-| **Graph traversal** | Recursive CTEs in Postgres | Sufficient for ≤20,000 nodes. Migrate to Neo4j when it isn't. |
-| **LLM** | Claude claude-3-5-sonnet | Best structured JSON extraction, already integrated, ~$0.003/paper |
-| **Backend** | FastAPI | Consistent with BridgeAI/DocuSense, REST API layer for B2B |
-| **Validator UI** | Vanilla HTML/JS | Minimal, no build overhead, single reviewer |
-| **Consumer UI** | React (Phase 6) | Only when public-facing query interface is needed |
-| **Primary data source** | Structured databases first (DrugBank, supplements) | Free, validated, no extraction needed |
-| **Secondary data source** | Research papers via Claude extraction | Interaction layer only — where no structured DB exists |
-
----
-
-## ⚠️ Risks (Updated)
-
-| Risk | Likelihood | Impact | Mitigation |
+| Domain | Target Buyer / User | Core Interventions Modeled | Primary Value Metric |
 |---|---|---|---|
-| Validator unavailable | Low (now) | High | Paid researcher ($50–100/week) as fallback, never waiting more than 1 week |
-| Interaction layer evidence is too thin | Medium | High | Start with well-studied combinations (creatine + training, caffeine + endurance). Accept "evidence weak" as a valid answer. |
-| Schema needs changes after Phase 1 | Low | High | Schema locked in Week 1 before any data enters. No exceptions. |
-| Query synthesis requires too much LLM reasoning | Medium | Medium | Limit synthesis to graph-grounded answers only. If the graph doesn't have it, the system says "insufficient evidence." |
-| B2B integrations take longer than planned | Medium | Medium | Phase 5 begins with internal integration (DocuSense) which is fully in our control |
+| **1. GLP-1 Weight-Loss Companion Apps** | Product Managers at Telehealth & Weight Loss Platforms (Noom, Ro, Hims, Calibrate, Lifesum) | Semaglutide, Tirzepatide, Protein Pacing, 5-HT3 Gut Modulation, Micronutrient Electrolytes | Churn reduction (+25% to +35% 6-month retention) |
+| **2. Sports & Athletic Performance** | Performance Coaches, Combat/Endurance Athletes, Sports Nutrition Apps | Creatine, Electrolyte Kinetics, Hypoxic Stress, Amino Acid Stacking, Anti-Catabolic Signaling | Recovery velocity, lean mass preservation |
+| **3. Biomedical AI Research Models (Horizon 2)** | AI Health Tech Startups, Medical Foundation Model Labs | Multi-protocol interaction subgraphs, verified clinical trials, primary PubMed/DrugBank nodes | Zero-hallucination factual grounding |
 
 ---
 
-*Version 0.1 → 0.2: Revised after critical analysis. Primary change: multi-protocol interaction queries as the core value prop. Architecture moved to PostgreSQL + pgvector. Source strategy inverted (structured databases first). Validator role changed from triple review to answer review.*
+## 🏆 Success Metrics
+
+### Horizon 1 Metrics (Beachhead Validation)
+1. **API Latency:** Deterministic graph traversal in `<100ms`.
+2. **Clinical Citation Accuracy:** 100% of returned protocols link to verified primary literature (PMCID, PubMed, ClinicalTrials.gov, DrugBank).
+3. **PM Validation Signal:** 5+ Product Managers in digital health / companion apps validating the API schema.
+4. **Adherence Lift:** In pilot testing, protocol interventions show a measurable reduction in patient symptom-driven churn.
+
+### Horizon 2 Metrics (Infrastructure Scale)
+1. **Graph Scale:** 50,000+ validated interaction edges across pharmacology, endocrinology, sports physiology, and nutrition.
+2. **Model Grounding Benchmarks:** Substantially outperform raw LLM baselines on multi-step clinical reasoning benchmarks (MedQA, interaction safety).
+3. **API Integration:** Adopted by external clinical AI models as their primary GraphRAG knowledge store.
+
+---
+
+## 🔬 Core Product Architecture (The Knowledge Graph Layer)
+
+### 1. Schema Hierarchy
+* **Nodes:**
+  * `Protocol` (Drug, Supplement, Lifestyle, Exercise Intervention, Dosage, Timing)
+  * `BiologicalMechanism` (Target receptor, Enzyme, Pathway, e.g. *mTOR, AMPK, 5-HT3 vagal receptor, Gastric Motility*)
+  * `Outcome` (Symptom mitigation, Hypertrophy, Lean mass retention, Adherence)
+  * `EvidenceSource` (PMCID, DOI, Clinical Trial ID, Evidence Grade Level 1A–4)
+* **Typed Edges:**
+  * `SingleProtocolEdge`: `[Protocol] --(activates / modulates)--> [Mechanism] --(results in)--> [Outcome]`
+  * `InteractionEdge`: `[Protocol A] + [Protocol B] --(synergizes_with / mitigates / antagonizes)--> [Combined Mechanism] --> [Combined Outcome]`
+
+### 2. Why GraphRAG Beats Standard RAG
+* Standard RAG retrieves fragmented text chunks that fail when answering multi-hop compound questions.
+* KnowMed's **GraphRAG traverses the pre-validated subgraph first**, assembling complete mechanistic pathways and citations before generating deterministic, clinically safe output.
+
+---
+
+## 🗺️ Product Roadmap
+
+* **Phase 1: Beachhead Problem Validation & Web Interface** *(Complete)* — PM-focused landing page, interactive sandbox, and non-accusatory value framing.
+* **Phase 2: Micro-Domain Graph Bounding & Structured DB Import** — Ingestion of DrugBank, PubChem, and GLP-1/Sports clinical datasets into PostgreSQL + pgvector.
+* **Phase 3: Multi-Protocol Interaction Engine & Validator Pipeline** — LLM-assisted extraction of compound interactions reviewed by medical validators.
+* **Phase 4: API Release & Digital Health Integration** — FastAPI endpoints deployed for companion app and sports tech beta partners.
+* **Phase 5: Scaling to Universal Biomedical AI Infrastructure** — Expanding graph coverage to serve as the grounding layer for next-generation medical research models.
